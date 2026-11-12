@@ -258,10 +258,17 @@ const newLearnMoves = [
 const keepMoves = ref([])
 const learnKeepMoves = ref([])
 const moveOptions = computed(() => {
-    return pokedexStore.moves.map((m) => ({
-        ...m,
-        label: `${m.name}(${m.nameEn})`,
-    }))
+    return pokedexStore.moves.map((move) => {
+        const name = move.name.zh
+        const nameEn = move.name.en
+        return {
+            ...move,
+            name,
+            nameEn,
+            descript: move.descript.zh,
+            label: `${name}(${nameEn})`,
+        }
+    })
 })
 const pokes = computed(() => {
     return pokedexStore.pokes.map((poke) => ({
@@ -298,11 +305,11 @@ const keepMovesBtns = computed(() => {
     return keepMoves.value.slice(index + 1, index + 16)
 })
 const handlelearnMoveClick = (id) => {
-    const move = pokedexStore.moves.find((move) => move.id === id)
+    const move = moveOptions.value.find((move) => move.id === id)
     pokoLearnMoves.value.push(move)
 }
 const handlekeepMoveClick = (id) => {
-    const move = pokedexStore.moves.find((move) => move.id === id)
+    const move = moveOptions.value.find((move) => move.id === id)
     pokoMoves.value.push(move)
 }
 const handleClick = async () => {
@@ -336,136 +343,109 @@ const handlePokeSelect = (poke) => {
 </script>
 
 <template>
-    <main>
-        要開始編輯拉！！
-        <div class="page-title">精靈招式</div>
-        選擇精靈
-        <v-select
-            v-model="poko"
-            :options="pokes"
-            label="name"
-            @option:selected="handlePokeSelect"
-        ></v-select>
-        選擇自學招式
-        <v-select v-model="pokoMoves" :options="moveOptions" multiple></v-select>
-        <div class="mt-2">
-            <button
-                v-for="move in keepMovesBtns"
-                :key="move.id"
-                type="button"
-                class="mb-2 mr-2 rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
-                @click="handlekeepMoveClick(move.id)"
-            >
-                {{ move.name }}
-            </button>
-        </div>
-        選擇學習機招式
-        <v-select v-model="pokoLearnMoves" :options="moveOptions" multiple></v-select>
-        <div class="mt-2">
-            <button
-                v-for="move in learnKeepMovesBtns"
-                :key="move.id"
-                type="button"
-                class="mb-2 mr-2 rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
-                @click="handlelearnMoveClick(move.id)"
-            >
-                {{ move.name }}
-            </button>
-        </div>
-        <div class="mt-2">
-            <button
-                v-for="move in learnMovesBtns"
-                :key="move.id"
-                type="button"
-                class="mb-2 mr-2 rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
-                @click="handlelearnMoveClick(move.id)"
-            >
-                {{ move.name }}
-            </button>
-        </div>
-        <div class="mt-2">
-            <button
-                v-for="move in newLearnMovesBtns"
-                :key="move.id"
-                type="button"
-                class="mb-2 mr-2 rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
-                @click="handlelearnMoveClick(move.id)"
-            >
-                {{ move.name }}
-            </button>
-        </div>
-        <span @click="handleClick">送出{{ poko.name }}({{ poko.id }})</span>
-        <div>{{ message }}</div>
-        <div>自學招數({{ pokoMoves.length }})</div>
-        <div>學習機招數({{ pokoLearnMoves.length }})</div>
-        <div class="relative mt-1 overflow-x-auto">
-            <table class="w-full text-left text-sm text-gray-500">
-                <thead class="bg-gray-50 text-xs uppercase text-gray-700">
-                    <tr>
-                        <th scope="col" class="px-2 py-3">招式</th>
-                        <th scope="col" class="px-2 py-3">屬性</th>
-                        <th scope="col" class="px-2 py-3">類別</th>
-                        <th scope="col" class="px-2 py-3">威力</th>
-                        <th scope="col" class="whitespace-nowrap px-2 py-3">命中</th>
-                        <th scope="col" class="px-2 py-3">PP</th>
-                        <th scope="col" class="px-2 py-3">說明</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr v-for="(item, key) in pokoMoves" :key="key" class="border-b bg-white">
-                        <th
-                            scope="row"
-                            class="whitespace-nowrap p-2 font-medium text-gray-900"
-                            :class="{ 'bg-red-500': !item.active }"
-                        >
-                            {{ item.name }}
-                        </th>
-                        <td class="whitespace-nowrap p-2">{{ item.type }}</td>
-                        <td class="whitespace-nowrap p-2">{{ item.category }}</td>
-                        <td class="whitespace-nowrap p-2">{{ item.power }}</td>
-                        <td class="whitespace-nowrap p-2">{{ item.accuracy }}</td>
-                        <td class="whitespace-nowrap p-2">{{ item.pp }}</td>
-                        <td class="min-w-[300px] p-2">{{ item.descript }}</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+<main>
+    要開始編輯拉！！
+    <div class="page-title">精靈招式</div>
+    選擇精靈
+    <v-select v-model="poko" :options="pokes" label="name" @option:selected="handlePokeSelect"></v-select>
+    選擇自學招式
+    <v-select v-model="pokoMoves" :options="moveOptions" multiple></v-select>
+    <div class="mt-2">
+        <button v-for="move in keepMovesBtns" :key="move.id" type="button"
+            class="mb-2 mr-2 rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
+            @click="handlekeepMoveClick(move.id)">
+            {{ move.name }}
+        </button>
+    </div>
+    選擇學習機招式
+    <v-select v-model="pokoLearnMoves" :options="moveOptions" multiple></v-select>
+    <div class="mt-2">
+        <button v-for="move in learnKeepMovesBtns" :key="move.id" type="button"
+            class="mb-2 mr-2 rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
+            @click="handlelearnMoveClick(move.id)">
+            {{ move.name }}
+        </button>
+    </div>
+    <div class="mt-2">
+        <button v-for="move in learnMovesBtns" :key="move.id" type="button"
+            class="mb-2 mr-2 rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
+            @click="handlelearnMoveClick(move.id)">
+            {{ move.name }}
+        </button>
+    </div>
+    <div class="mt-2">
+        <button v-for="move in newLearnMovesBtns" :key="move.id" type="button"
+            class="mb-2 mr-2 rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
+            @click="handlelearnMoveClick(move.id)">
+            {{ move.name }}
+        </button>
+    </div>
+    <span @click="handleClick">送出{{ poko.name }}({{ poko.id }})</span>
+    <div>{{ message }}</div>
+    <div>自學招數({{ pokoMoves.length }})</div>
+    <div>學習機招數({{ pokoLearnMoves.length }})</div>
+    <div class="relative mt-1 overflow-x-auto">
+        <table class="w-full text-left text-sm text-gray-500">
+            <thead class="bg-gray-50 text-xs uppercase text-gray-700">
+                <tr>
+                    <th scope="col" class="px-2 py-3">招式</th>
+                    <th scope="col" class="px-2 py-3">屬性</th>
+                    <th scope="col" class="px-2 py-3">類別</th>
+                    <th scope="col" class="px-2 py-3">威力</th>
+                    <th scope="col" class="whitespace-nowrap px-2 py-3">命中</th>
+                    <th scope="col" class="px-2 py-3">PP</th>
+                    <th scope="col" class="px-2 py-3">說明</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-for="(item, key) in pokoMoves" :key="key" class="border-b bg-white">
+                    <th scope="row" class="whitespace-nowrap p-2 font-medium text-gray-900"
+                        :class="{ 'bg-red-500': !item.active }">
+                        {{ item.name }}
+                    </th>
+                    <td class="whitespace-nowrap p-2">{{ item.type }}</td>
+                    <td class="whitespace-nowrap p-2">{{ item.category }}</td>
+                    <td class="whitespace-nowrap p-2">{{ item.power }}</td>
+                    <td class="whitespace-nowrap p-2">{{ item.accuracy }}</td>
+                    <td class="whitespace-nowrap p-2">{{ item.pp }}</td>
+                    <td class="min-w-[300px] p-2">{{ item.descript }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
 
-        <div class="relative mt-1 overflow-x-auto">
-            <table class="w-full text-left text-sm text-gray-500">
-                <thead class="bg-gray-50 text-xs uppercase text-gray-700">
-                    <tr>
-                        <th scope="col" class="px-2 py-3">招式</th>
-                        <th scope="col" class="px-2 py-3">編號</th>
-                        <th scope="col" class="px-2 py-3">屬性</th>
-                        <th scope="col" class="px-2 py-3">類別</th>
-                        <th scope="col" class="px-2 py-3">威力</th>
-                        <th scope="col" class="whitespace-nowrap px-2 py-3">命中</th>
-                        <th scope="col" class="px-2 py-3">PP</th>
-                        <th scope="col" class="px-2 py-3">說明</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr v-for="(item, key) in pokoLearnMoves" :key="key" class="border-b bg-white">
-                        <th
-                            scope="row"
-                            class="whitespace-nowrap p-2 font-medium text-gray-900"
-                            :class="{ 'bg-red-500': !item.active }"
-                        >
-                            {{ item.name }}
-                        </th>
-                        <td class="whitespace-nowrap p-2">{{ item.id }}</td>
-                        <td class="whitespace-nowrap p-2">{{ item.type }}</td>
-                        <td class="whitespace-nowrap p-2">{{ item.category }}</td>
-                        <td class="whitespace-nowrap p-2">{{ item.power }}</td>
-                        <td class="whitespace-nowrap p-2">{{ item.accuracy }}</td>
-                        <td class="whitespace-nowrap p-2">{{ item.pp }}</td>
-                        <td class="min-w-[300px] p-2">{{ item.descript }}</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </main>
+    <div class="relative mt-1 overflow-x-auto">
+        <table class="w-full text-left text-sm text-gray-500">
+            <thead class="bg-gray-50 text-xs uppercase text-gray-700">
+                <tr>
+                    <th scope="col" class="px-2 py-3">招式</th>
+                    <th scope="col" class="px-2 py-3">編號</th>
+                    <th scope="col" class="px-2 py-3">屬性</th>
+                    <th scope="col" class="px-2 py-3">類別</th>
+                    <th scope="col" class="px-2 py-3">威力</th>
+                    <th scope="col" class="whitespace-nowrap px-2 py-3">命中</th>
+                    <th scope="col" class="px-2 py-3">PP</th>
+                    <th scope="col" class="px-2 py-3">說明</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-for="(item, key) in pokoLearnMoves" :key="key" class="border-b bg-white">
+                    <th scope="row" class="whitespace-nowrap p-2 font-medium text-gray-900"
+                        :class="{ 'bg-red-500': !item.active }">
+                        {{ item.name }}
+                    </th>
+                    <td class="whitespace-nowrap p-2">{{ item.id }}</td>
+                    <td class="whitespace-nowrap p-2">{{ item.type }}</td>
+                    <td class="whitespace-nowrap p-2">{{ item.category }}</td>
+                    <td class="whitespace-nowrap p-2">{{ item.power }}</td>
+                    <td class="whitespace-nowrap p-2">{{ item.accuracy }}</td>
+                    <td class="whitespace-nowrap p-2">{{ item.pp }}</td>
+                    <td class="min-w-[300px] p-2">{{ item.descript }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
 </template>
 <style scoped>
 table {
@@ -478,26 +458,32 @@ table {
     border: 1px solid black;
     border-radius: 8px;
 }
+
 td {
     padding: 4px;
     border-bottom: 1px solid rgb(177, 177, 177);
 }
+
 /*第一欄第一列：左上*/
 tr:first-child td:first-child {
     border-top-left-radius: 8px;
 }
+
 /*第一欄最後列：左下*/
 tr:last-child td:first-child {
     border-bottom-left-radius: 8px;
 }
+
 /*最後欄第一列：右上*/
 tr:first-child td:last-child {
     border-top-right-radius: 10px;
 }
+
 /*最後欄第一列：右下*/
 tr:last-child td:last-child {
     border-bottom-right-radius: 10px;
 }
+
 .page-title {
     border-left: 8px solid rgb(83, 60, 255);
     padding-left: 8px;
